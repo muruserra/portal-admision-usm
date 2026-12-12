@@ -123,6 +123,12 @@
                         <span>Mapas USM</span>
                         <i class="fa-solid fa-arrow-up-right-from-square text-[11px] opacity-75"></i>
                     </a>
+
+                    <button type="button" id="fotosVideosBtn" onclick="openFotosVideosModal()"
+                            class="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white text-white hover:text-usm-dark border border-white/25 backdrop-blur-sm shadow-sm transition-all duration-200 cursor-pointer">
+                        <i id="fotosVideosBtnIcon" class="fa-solid fa-photo-film text-base text-emerald-300 group-hover:text-usm-mid transition-colors"></i>
+                        <span>Fotos y Videos</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -295,6 +301,50 @@
         <span id="toastMessage">Acción completada</span>
     </div>
 
+    <!-- FOTOS Y VIDEOS ACCESS MODAL -->
+    <div id="fotosVideosModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeFotosVideosModal()">
+        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200/80 transform transition-all" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#002244] via-[#003b73] to-[#004e92] text-white" id="fotosVideosModalHeader">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-emerald-300 text-base shrink-0">
+                        <i class="fa-solid fa-photo-film"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold leading-tight">Fotos y Videos</h3>
+                        <p class="text-[11px] text-blue-100/85">Repositorio Multimedia Admisión USM</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeFotosVideosModal()" aria-label="Cerrar ventana" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div class="rounded-xl bg-slate-50 border border-slate-200/90 p-4 space-y-2.5">
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Para acceder utiliza las siguientes credenciales:
+                    </p>
+                    <div class="space-y-1.5 text-xs font-mono bg-white rounded-lg p-3 border border-slate-200/80">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-500">Usuario:</span>
+                            <span class="font-bold text-slate-900 select-all">marketing.admision</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-500">Contraseña:</span>
+                            <span class="font-bold text-usm-mid select-all">Admision.2026!</span>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="https://admisionusm.us27.ug.link/" target="_blank" rel="noopener noreferrer"
+                   class="w-full px-5 py-3 rounded-xl text-sm font-bold bg-usm-mid hover:bg-usm-dark text-white transition-colors flex items-center justify-center gap-2 shadow-md">
+                    <span>Ingresar</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer class="bg-usm-dark text-white/80 mt-24 border-t border-white/10 transition-colors duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
@@ -379,6 +429,7 @@
                 toggleIconClass: 'fa-brands fa-instagram text-base text-pink-300 group-hover:text-pink-600 transition-colors',
                 mapasBtnClass: 'group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white text-white hover:text-usm-dark border border-white/25 backdrop-blur-sm shadow-sm transition-all duration-200',
                 mapasIconClass: 'fa-solid fa-map-location-dot text-base text-amber-300 group-hover:text-usm-mid transition-colors',
+                fotosVideosIconClass: 'fa-solid fa-photo-film text-base text-emerald-300 group-hover:text-usm-mid transition-colors',
                 ofertaIconClass: 'fa-solid fa-graduation-cap text-base text-sky-300 group-hover:text-usm-mid transition-colors',
                 ofertaTitle: 'Oferta Académica — Admisión Pregrado',
                 ofertaSubtitle: 'Carreras de Pregrado Diurno y Técnicos Universitarios organizadas por Campus y Sede USM.',
@@ -693,6 +744,7 @@
                 toggleIconClass: 'fa-brands fa-instagram text-base text-[#5ce8e2] group-hover:text-pink-600 transition-colors',
                 mapasBtnClass: 'group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white text-white hover:text-usm-dark border border-white/25 backdrop-blur-sm shadow-sm transition-all duration-200',
                 mapasIconClass: 'fa-solid fa-map-location-dot text-base text-[#5ce8e2] group-hover:text-usm-mid transition-colors',
+                fotosVideosIconClass: 'fa-solid fa-photo-film text-base text-[#5ce8e2] group-hover:text-usm-mid transition-colors',
                 ofertaIconClass: 'fa-solid fa-graduation-cap text-base text-[#5ce8e2] group-hover:text-usm-mid transition-colors',
                 ofertaTitle: 'Oferta Académica — Admisión Vespertino',
                 ofertaSubtitle: 'Ingenierías Vespertinas de Continuidad de Estudios distribuidas por Campus y Sede USM.',
@@ -865,6 +917,7 @@
                 toggleIconClass: 'fa-brands fa-instagram text-base text-[#f5e018] group-hover:text-[#052447] transition-colors',
                 mapasBtnClass: 'group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-[#f5e018] text-white hover:text-[#052447] border border-white/25 hover:border-[#f5e018] backdrop-blur-sm shadow-sm transition-all duration-200',
                 mapasIconClass: 'fa-solid fa-map-location-dot text-base text-[#f5e018] group-hover:text-[#052447] transition-colors',
+                fotosVideosIconClass: 'fa-solid fa-photo-film text-base text-[#f5e018] group-hover:text-[#052447] transition-colors',
                 ofertaIconClass: 'fa-solid fa-graduation-cap text-base text-[#f5e018] group-hover:text-[#052447] transition-colors',
                 ofertaTitle: 'Oferta Académica — Postgrados y Ed. Continua',
                 ofertaSubtitle: 'Magísteres, Doctorados y Diplomados distribuidos por Campus y Sede USM.',
@@ -2611,6 +2664,17 @@
                 document.getElementById('mapasBtnIcon').className = portal.mapasIconClass;
             }
 
+            // Fotos y Videos Button & Modal Theme Sync
+            const fotosVideosBtn = document.getElementById('fotosVideosBtn');
+            if (fotosVideosBtn) {
+                fotosVideosBtn.className = `${portal.mapasBtnClass} cursor-pointer`;
+                document.getElementById('fotosVideosBtnIcon').className = portal.fotosVideosIconClass;
+            }
+            const fotosVideosModalHeader = document.getElementById('fotosVideosModalHeader');
+            if (fotosVideosModalHeader) {
+                fotosVideosModalHeader.className = `flex items-center justify-between px-6 py-4 bg-gradient-to-r ${portal.dashboardGradient} text-white`;
+            }
+
             // Oferta Académica Button & Panel Theme Sync
             const ofertaBtn = document.getElementById('toggleOfertaBtn');
             const isOfertaOpen = !document.getElementById('ofertaAcademicaSection').classList.contains('hidden');
@@ -2955,6 +3019,20 @@
             document.body.classList.remove('overflow-hidden');
         }
 
+        function openFotosVideosModal() {
+            const modal = document.getElementById('fotosVideosModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeFotosVideosModal() {
+            const modal = document.getElementById('fotosVideosModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
         function copyShareLink() {
             const title = document.getElementById('modalTitle').textContent;
             const tempInput = document.createElement('input');
@@ -2983,7 +3061,10 @@
         }
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeModal();
+            if (e.key === 'Escape') {
+                closeModal();
+                closeFotosVideosModal();
+            }
         });
 
         function toggleInstagramDashboard() {
