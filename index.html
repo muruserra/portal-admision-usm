@@ -444,7 +444,7 @@
         const PREGRADO_INSTAGRAM_POSTS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5LDykDbS0grcuEok_9rj_GivGwjCWsSYcYFUduuaDzlFto7bMzPR4KcD4iURQucTAReAVWEPowPcK/pub?gid=706588275&single=true&output=csv';
 
         // --- VESPERTINOS (Paste your published CSV links here when ready) ---
-        const VESPERTINO_MALLAS_CSV_URL = '';
+        const VESPERTINO_MALLAS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQWkj5mRiRZFo9tTkjtgdV0kGoPwS-ltDagwcLgMVuJgVpNJVGlONThPXJVBiDPd4FnUTbHPNt0X7-7/pub?gid=738694865&single=true&output=csv';
         const VESPERTINO_IMPRESOS_CSV_URL = '';
         const VESPERTINO_LIENZOS_CSV_URL = '';
         const VESPERTINO_ARANAS_CSV_URL = '';
@@ -2561,16 +2561,51 @@
                 const csvText = await response.text();
                 const records = parseSheetRecords(csvText);
 
-                if (records.length > 0 && section.items) {
-                    section.items = records.map(record => ({
-                        title: record.rawName,
-                        year: record.year || '2026',
-                        format: record.format || 'PDF',
-                        dimensions: record.dimensions || 'Estándar',
-                        tag: record.tag || section.title,
-                        fileUrl: record.fileUrl,
-                        img: `https://placehold.co/600x420/${portal.placeholderHex}?text=${encodeURIComponent(record.rawName)}`
-                    }));
+                if (records.length > 0) {
+                    if (section.dropdownGroups) {
+                        const existingLookup = new Map();
+                        section.dropdownGroups.forEach(group => {
+                            group.items.forEach(item => {
+                                const normTitle = normalizeText(item.title);
+                                const normBaseTitle = normalizeText(item.title.replace(/\(vespertino\)/gi, ''));
+                                existingLookup.set(normTitle, item);
+                                if (!existingLookup.has(normBaseTitle)) {
+                                    existingLookup.set(normBaseTitle, item);
+                                }
+                            });
+                        });
+
+                        const syncedItems = records.map(record => {
+                            const normBaseRecord = normalizeText(record.rawName.replace(/\(vespertino\)/gi, ''));
+                            const existing = existingLookup.get(record.normName) || existingLookup.get(normBaseRecord);
+                            return {
+                                title: record.rawName,
+                                year: record.year || (existing ? existing.year : '2026'),
+                                format: record.format || (existing ? existing.format : 'PDF'),
+                                dimensions: record.dimensions || (existing ? existing.dimensions : '21.5 x 28 cm'),
+                                tag: record.tag || (existing ? existing.tag : section.title),
+                                fileUrl: record.fileUrl || '',
+                                img: existing ? existing.img : `https://placehold.co/600x420/${portal.placeholderHex}?text=${encodeURIComponent(record.rawName)}`
+                            };
+                        });
+
+                        if (section.dropdownGroups.length > 0) {
+                            section.dropdownGroups[0].items = syncedItems;
+                            for (let i = 1; i < section.dropdownGroups.length; i++) {
+                                section.dropdownGroups[i].items = [];
+                            }
+                        }
+                    } else if (section.items) {
+                        section.items = records.map(record => ({
+                            title: record.rawName,
+                            year: record.year || '2026',
+                            format: record.format || 'PDF',
+                            dimensions: record.dimensions || 'Estándar',
+                            tag: record.tag || section.title,
+                            fileUrl: record.fileUrl,
+                            img: `https://placehold.co/600x420/${portal.placeholderHex}?text=${encodeURIComponent(record.rawName)}`
+                        }));
+                    }
                 }
             } catch (err) {
                 console.warn(`Sync fallback active for ${portal.label} - ${section.title}:`, err);
