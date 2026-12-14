@@ -129,6 +129,12 @@
                         <i id="fotosVideosBtnIcon" class="fa-solid fa-photo-film text-base text-emerald-300 group-hover:text-usm-mid transition-colors"></i>
                         <span>Fotos y Videos</span>
                     </button>
+
+                    <button type="button" id="contrasenasBtn" onclick="openContrasenasModal()"
+                            class="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white text-white hover:text-usm-dark border border-white/25 backdrop-blur-sm shadow-sm transition-all duration-200 cursor-pointer">
+                        <i id="contrasenasBtnIcon" class="fa-solid fa-key text-base text-amber-300 group-hover:text-usm-mid transition-colors"></i>
+                        <span>Contraseñas</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -331,7 +337,7 @@
                         </div>
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-slate-500">Contraseña:</span>
-                            <span class="font-bold text-usm-mid select-all">Admision.2027</span>
+                            <span class="font-bold text-usm-mid select-all">Admision.2026!</span>
                         </div>
                     </div>
                 </div>
@@ -341,6 +347,65 @@
                     <span>Ingresar</span>
                     <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
                 </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTRASEÑAS MODAL -->
+    <div id="contrasenasModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeContrasenasModal()">
+        <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200/80 transform transition-all" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#002244] via-[#003b73] to-[#004e92] text-white shrink-0" id="contrasenasModalHeader">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-amber-300 text-base shrink-0">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold leading-tight">Contraseñas y Accesos</h3>
+                        <p class="text-[11px] text-blue-100/85">Credenciales institucionales sincronizadas desde Google Sheets</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="syncContrasenasData(true)"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                            title="Actualizar lista de contraseñas">
+                        <i id="refreshContrasenasIcon" class="fa-solid fa-arrows-rotate"></i>
+                        <span class="hidden sm:inline">Actualizar</span>
+                    </button>
+                    <button type="button" onclick="closeContrasenasModal()" aria-label="Cerrar ventana" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+                <div id="contrasenasTabs" class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="selectContrasenasTab(0)" data-pwd-tab="0"
+                            class="pwd-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-usm-mid text-white shadow-sm transition-all cursor-pointer">
+                        Listado Principal
+                    </button>
+                    <button type="button" onclick="selectContrasenasTab(1)" data-pwd-tab="1"
+                            class="pwd-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-all cursor-pointer">
+                        Listado Secundario
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 w-full sm:w-auto">
+                    <button type="button" id="toggleRevealPasswordsBtn" onclick="toggleRevealAllPasswords()"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+                        <i id="revealAllPwdIcon" class="fa-solid fa-eye"></i>
+                        <span id="revealAllPwdText">Mostrar claves</span>
+                    </button>
+                    <div class="relative flex-1 sm:w-64">
+                        <input type="text" id="contrasenasSearchInput" onkeyup="filterContrasenasTable()"
+                               placeholder="Buscar plataforma o usuario..."
+                               class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-usm-mid transition-colors">
+                        <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div id="contrasenasModalBody" class="p-6 overflow-y-auto flex-1 bg-white">
+                <!-- Dynamically populated from Google Sheets CSVs -->
             </div>
         </div>
     </div>
@@ -399,6 +464,20 @@
         const POSTGRADOS_INSTAGRAM_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5LDykDbS0grcuEok_9rj_GivGwjCWsSYcYFUduuaDzlFto7bMzPR4KcD4iURQucTAReAVWEPowPcK/pub?gid=650496668&single=true&output=csv';
         const POSTGRADOS_INSTAGRAM_POSTS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5LDykDbS0grcuEok_9rj_GivGwjCWsSYcYFUduuaDzlFto7bMzPR4KcD4iURQucTAReAVWEPowPcK/pub?gid=180034207&single=true&output=csv';
 
+        // --- CONTRASEÑAS (SHARED CREDENTIALS SHEETS) ---
+        const CONTRASENAS_CSV_URLS = [
+            {
+                id: 'sheet-0',
+                label: 'Listado Principal',
+                url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTbxf_pikRasCiPiSGYIaClHO6jC80VDYFZ3KUQhUlBcbWC-WLossSyMb-aM_Sxh69g0NIEmGIttqy_/pub?gid=0&single=true&output=csv'
+            },
+            {
+                id: 'sheet-556451492',
+                label: 'Listado Adicional',
+                url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTbxf_pikRasCiPiSGYIaClHO6jC80VDYFZ3KUQhUlBcbWC-WLossSyMb-aM_Sxh69g0NIEmGIttqy_/pub?gid=556451492&single=true&output=csv'
+            }
+        ];
+
         // =========================================================================
         // 2. UNIFIED PORTAL CONFIGURATIONS (THEME + METADATA + SECTIONS)
         // =========================================================================
@@ -430,6 +509,7 @@
                 mapasBtnClass: 'group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white text-white hover:text-usm-dark border border-white/25 backdrop-blur-sm shadow-sm transition-all duration-200',
                 mapasIconClass: 'fa-solid fa-map-location-dot text-base text-amber-300 group-hover:text-usm-mid transition-colors',
                 fotosVideosIconClass: 'fa-solid fa-photo-film text-base text-emerald-300 group-hover:text-usm-mid transition-colors',
+                contrasenasIconClass: 'fa-solid fa-key text-base text-amber-300 group-hover:text-usm-mid transition-colors',
                 ofertaIconClass: 'fa-solid fa-graduation-cap text-base text-sky-300 group-hover:text-usm-mid transition-colors',
                 ofertaTitle: 'Oferta Académica — Admisión Pregrado',
                 ofertaSubtitle: 'Carreras de Pregrado Diurno y Técnicos Universitarios organizadas por Campus y Sede USM.',
@@ -745,6 +825,7 @@
                 mapasBtnClass: 'group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white text-white hover:text-usm-dark border border-white/25 backdrop-blur-sm shadow-sm transition-all duration-200',
                 mapasIconClass: 'fa-solid fa-map-location-dot text-base text-[#5ce8e2] group-hover:text-usm-mid transition-colors',
                 fotosVideosIconClass: 'fa-solid fa-photo-film text-base text-[#5ce8e2] group-hover:text-usm-mid transition-colors',
+                contrasenasIconClass: 'fa-solid fa-key text-base text-[#5ce8e2] group-hover:text-usm-mid transition-colors',
                 ofertaIconClass: 'fa-solid fa-graduation-cap text-base text-[#5ce8e2] group-hover:text-usm-mid transition-colors',
                 ofertaTitle: 'Oferta Académica — Admisión Vespertino',
                 ofertaSubtitle: 'Ingenierías Vespertinas de Continuidad de Estudios distribuidas por Campus y Sede USM.',
@@ -918,6 +999,7 @@
                 mapasBtnClass: 'group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-[#f5e018] text-white hover:text-[#052447] border border-white/25 hover:border-[#f5e018] backdrop-blur-sm shadow-sm transition-all duration-200',
                 mapasIconClass: 'fa-solid fa-map-location-dot text-base text-[#f5e018] group-hover:text-[#052447] transition-colors',
                 fotosVideosIconClass: 'fa-solid fa-photo-film text-base text-[#f5e018] group-hover:text-[#052447] transition-colors',
+                contrasenasIconClass: 'fa-solid fa-key text-base text-[#f5e018] group-hover:text-[#052447] transition-colors',
                 ofertaIconClass: 'fa-solid fa-graduation-cap text-base text-[#f5e018] group-hover:text-[#052447] transition-colors',
                 ofertaTitle: 'Oferta Académica — Postgrados y Ed. Continua',
                 ofertaSubtitle: 'Magísteres, Doctorados y Diplomados distribuidos por Campus y Sede USM.',
@@ -2675,6 +2757,17 @@
                 fotosVideosModalHeader.className = `flex items-center justify-between px-6 py-4 bg-gradient-to-r ${portal.dashboardGradient} text-white`;
             }
 
+            // Contraseñas Button & Modal Theme Sync
+            const contrasenasBtn = document.getElementById('contrasenasBtn');
+            if (contrasenasBtn) {
+                contrasenasBtn.className = `${portal.mapasBtnClass} cursor-pointer`;
+                document.getElementById('contrasenasBtnIcon').className = portal.contrasenasIconClass;
+            }
+            const contrasenasModalHeader = document.getElementById('contrasenasModalHeader');
+            if (contrasenasModalHeader) {
+                contrasenasModalHeader.className = `flex items-center justify-between px-6 py-4 bg-gradient-to-r ${portal.dashboardGradient} text-white shrink-0`;
+            }
+
             // Oferta Académica Button & Panel Theme Sync
             const ofertaBtn = document.getElementById('toggleOfertaBtn');
             const isOfertaOpen = !document.getElementById('ofertaAcademicaSection').classList.contains('hidden');
@@ -3033,6 +3126,304 @@
             document.body.classList.remove('overflow-hidden');
         }
 
+        // =========================================================================
+        // 6B. CONTRASEÑAS MODAL & GOOGLE SHEETS SYNC
+        // =========================================================================
+        const contrasenasState = {
+            sheets: [],
+            activeTab: 0,
+            revealAll: false,
+            synced: false
+        };
+
+        function copyCredentialValue(value, label) {
+            if (!value) return;
+            const tempInput = document.createElement('input');
+            tempInput.value = value;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`${label || 'Dato'} copiado al portapapeles`);
+        }
+
+        function openContrasenasModal() {
+            const modal = document.getElementById('contrasenasModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            syncContrasenasData(false);
+        }
+
+        function closeContrasenasModal() {
+            const modal = document.getElementById('contrasenasModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function selectContrasenasTab(tabIdx) {
+            contrasenasState.activeTab = tabIdx;
+            renderContrasenasModal();
+            filterContrasenasTable();
+        }
+
+        function toggleRevealAllPasswords() {
+            contrasenasState.revealAll = !contrasenasState.revealAll;
+            const icon = document.getElementById('revealAllPwdIcon');
+            const text = document.getElementById('revealAllPwdText');
+            if (icon) {
+                icon.className = contrasenasState.revealAll ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+            }
+            if (text) {
+                text.textContent = contrasenasState.revealAll ? 'Ocultar claves' : 'Mostrar claves';
+            }
+            renderContrasenasModal();
+            filterContrasenasTable();
+        }
+
+        function parseContrasenasSheet(csvText, fallbackTitle) {
+            const rows = parseCSV(csvText);
+            if (!rows.length) return { title: fallbackTitle, headers: [], rows: [] };
+
+            let headerRowIdx = 0;
+            // Detect if row 0 is a section banner title (only 1 non-empty cell) and row 1 holds actual headers
+            const nonEmptyRow0 = rows[0].filter(c => c.trim() !== '');
+            let resolvedTitle = fallbackTitle;
+            if (nonEmptyRow0.length === 1 && rows.length > 2) {
+                resolvedTitle = nonEmptyRow0[0].trim();
+                headerRowIdx = 1;
+            }
+
+            const rawHeaders = rows[headerRowIdx].map(h => h.trim());
+            const dataRows = rows.slice(headerRowIdx + 1).filter(r => r.some(c => c.trim() !== ''));
+
+            const validColIndices = rawHeaders
+                .map((_, idx) => idx)
+                .filter(idx => rawHeaders[idx] !== '' || dataRows.some(r => (r[idx] || '').trim() !== ''));
+
+            const headers = validColIndices.map(idx => rawHeaders[idx] || `Columna ${idx + 1}`);
+            const cleanRows = dataRows.map(r => validColIndices.map(idx => (r[idx] || '').trim()));
+
+            return {
+                title: resolvedTitle,
+                headers,
+                rows: cleanRows
+            };
+        }
+
+        async function syncContrasenasData(force = false) {
+            if (contrasenasState.synced && !force) {
+                renderContrasenasModal();
+                return;
+            }
+
+            const body = document.getElementById('contrasenasModalBody');
+            const icon = document.getElementById('refreshContrasenasIcon');
+            if (icon && force) icon.classList.add('fa-spin');
+
+            if (body && !contrasenasState.synced) {
+                body.innerHTML = `
+                    <div class="py-12 text-center text-slate-500 text-sm flex flex-col items-center gap-2.5">
+                        <i class="fa-solid fa-circle-notch fa-spin text-2xl text-usm-mid"></i>
+                        <span>Cargando listado de contraseñas desde Google Sheets...</span>
+                    </div>
+                `;
+            }
+
+            try {
+                const results = await Promise.all(
+                    CONTRASENAS_CSV_URLS.map(async (item) => {
+                        const cacheUrl = `${item.url}${item.url.includes('?') ? '&' : '?'}t=${Date.now()}`;
+                        const res = await fetch(cacheUrl, { cache: 'no-store' });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const text = await res.text();
+                        return parseContrasenasSheet(text, item.label);
+                    })
+                );
+
+                contrasenasState.sheets = results;
+                contrasenasState.synced = true;
+                renderContrasenasModal();
+                filterContrasenasTable();
+
+                if (force) {
+                    showToast('Listado de contraseñas actualizado');
+                }
+            } catch (err) {
+                console.warn('Error cargando contraseñas:', err);
+                if (body) {
+                    body.innerHTML = `
+                        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm flex items-center justify-between gap-3">
+                            <span><i class="fa-solid fa-triangle-exclamation mr-1.5"></i> No se pudo cargar el listado de contraseñas en este momento.</span>
+                            <button type="button" onclick="syncContrasenasData(true)" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-semibold text-xs hover:bg-amber-700 cursor-pointer">Reintentar</button>
+                        </div>
+                    `;
+                }
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
+            }
+        }
+
+        function renderContrasenasModal() {
+            const body = document.getElementById('contrasenasModalBody');
+            const tabsWrap = document.getElementById('contrasenasTabs');
+            if (!body) return;
+
+            const sheets = contrasenasState.sheets;
+            if (!sheets.length) return;
+
+            const activeIdx = Math.min(contrasenasState.activeTab, sheets.length - 1);
+            const activeSheet = sheets[activeIdx];
+
+            if (tabsWrap) {
+                tabsWrap.innerHTML = sheets.map((s, idx) => {
+                    const isActive = idx === activeIdx;
+                    return `
+                        <button type="button" onclick="selectContrasenasTab(${idx})"
+                                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer ${
+                                    isActive
+                                        ? 'bg-usm-mid text-white border-usm-mid shadow-sm'
+                                        : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
+                                }">
+                            <i class="fa-solid fa-shield-halved text-xs ${isActive ? 'text-amber-300' : 'text-usm-mid'}"></i>
+                            <span>${escapeHtml(s.title)}</span>
+                            <span class="text-[11px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${s.rows.length}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            if (!activeSheet.rows.length) {
+                body.innerHTML = `
+                    <div class="py-10 text-center text-slate-500 text-sm">
+                        No hay registros disponibles en esta pestaña.
+                    </div>
+                `;
+                return;
+            }
+
+            const normHeaders = activeSheet.headers.map(h => normalizeText(h));
+            const passwordColIndices = normHeaders
+                .map((h, idx) => (['contrasena', 'password', 'clave', 'pass', 'pin', 'secreto'].some(k => h.includes(k)) ? idx : -1))
+                .filter(idx => idx !== -1);
+
+            const userColIndices = normHeaders
+                .map((h, idx) => (['usuario', 'user', 'correo', 'email', 'mail', 'cuenta', 'login'].some(k => h.includes(k)) ? idx : -1))
+                .filter(idx => idx !== -1);
+
+            const urlColIndices = normHeaders
+                .map((h, idx) => (['url', 'link', 'enlace', 'sitio', 'web', 'pagina'].some(k => h.includes(k)) ? idx : -1))
+                .filter(idx => idx !== -1);
+
+            const formatPwdCell = (val, colIdx, headerName) => {
+                const trimmed = (val || '').trim();
+                if (!trimmed || trimmed === '-' || trimmed === '—') {
+                    return `<span class="text-slate-300 select-none">—</span>`;
+                }
+
+                const isUrl = urlColIndices.includes(colIdx) || trimmed.startsWith('http://') || trimmed.startsWith('https://');
+                if (isUrl) {
+                    const href = trimmed.startsWith('http') ? trimmed : `https://${trimmed}`;
+                    return `
+                        <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 text-xs font-semibold text-usm-mid hover:text-usm-dark underline underline-offset-2 break-all">
+                            <span>Abrir sitio</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    `;
+                }
+
+                const isPassword = passwordColIndices.includes(colIdx);
+                if (isPassword) {
+                    const displayVal = contrasenasState.revealAll ? escapeHtml(trimmed) : '••••••••••••';
+                    return `
+                        <div class="inline-flex items-center gap-2 bg-slate-100 border border-slate-200/80 rounded-lg px-2.5 py-1">
+                            <span class="font-mono text-xs font-bold text-slate-800 select-all">${displayVal}</span>
+                            <button type="button" onclick="copyCredentialValue('${escAttr(trimmed)}', '${escAttr(headerName || 'Contraseña')}')"
+                                    class="text-slate-500 hover:text-usm-mid transition-colors cursor-pointer"
+                                    title="Copiar contraseña">
+                                <i class="fa-regular fa-copy text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+
+                const isUser = userColIndices.includes(colIdx);
+                if (isUser) {
+                    return `
+                        <div class="inline-flex items-center gap-2">
+                            <span class="font-mono text-xs font-medium text-slate-800 select-all break-all">${escapeHtml(trimmed)}</span>
+                            <button type="button" onclick="copyCredentialValue('${escAttr(trimmed)}', '${escAttr(headerName || 'Usuario')}')"
+                                    class="text-slate-400 hover:text-usm-mid transition-colors shrink-0 cursor-pointer"
+                                    title="Copiar usuario">
+                                <i class="fa-regular fa-copy text-xs"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+
+                if (colIdx === 0) {
+                    return `<span class="font-semibold text-slate-900">${escapeHtml(trimmed)}</span>`;
+                }
+
+                return `<span class="text-slate-700">${escapeHtml(trimmed)}</span>`;
+            };
+
+            body.innerHTML = `
+                <div class="mb-3 flex items-center justify-between text-xs text-slate-500">
+                    <span>Mostrando <strong id="contrasenasRowCount" class="text-slate-800">${activeSheet.rows.length}</strong> ${activeSheet.rows.length === 1 ? 'registro' : 'registros'} en <strong class="text-slate-800">${escapeHtml(activeSheet.title)}</strong></span>
+                    <span class="hidden sm:inline text-slate-400">Usa el ícono <i class="fa-regular fa-copy"></i> para copiar sin revelar</span>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-200/90 shadow-xs bg-white">
+                    <table class="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
+                        <thead class="bg-slate-100/90 text-slate-700">
+                            <tr>
+                                ${activeSheet.headers.map((h, i) => `
+                                    <th scope="col" class="px-4 py-3 font-bold uppercase tracking-wider text-[11px] text-slate-700 whitespace-nowrap ${i === 0 ? 'sticky left-0 bg-slate-100/95 z-10' : ''}">
+                                        ${escapeHtml(h)}
+                                    </th>
+                                `).join('')}
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 bg-white">
+                            ${activeSheet.rows.map(row => `
+                                <tr class="contrasena-table-row hover:bg-slate-50/90 transition-colors"
+                                    data-search="${escapeHtml(row.join(' ').toLowerCase())}">
+                                    ${row.map((cell, cIdx) => `
+                                        <td class="px-4 py-3 align-middle ${cIdx === 0 ? 'sticky left-0 bg-white z-10 border-r border-slate-100' : ''}">
+                                            ${formatPwdCell(cell, cIdx, activeSheet.headers[cIdx])}
+                                        </td>
+                                    `).join('')}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function filterContrasenasTable() {
+            const input = document.getElementById('contrasenasSearchInput');
+            const query = input ? input.value.toLowerCase().trim() : '';
+            const rows = document.querySelectorAll('.contrasena-table-row');
+            let visible = 0;
+
+            rows.forEach(tr => {
+                const matches = !query || tr.dataset.search.includes(query);
+                if (matches) {
+                    tr.classList.remove('hidden');
+                    visible++;
+                } else {
+                    tr.classList.add('hidden');
+                }
+            });
+
+            const countEl = document.getElementById('contrasenasRowCount');
+            if (countEl) countEl.textContent = visible;
+        }
+
         function copyShareLink() {
             const title = document.getElementById('modalTitle').textContent;
             const tempInput = document.createElement('input');
@@ -3064,6 +3455,7 @@
             if (e.key === 'Escape') {
                 closeModal();
                 closeFotosVideosModal();
+                closeContrasenasModal();
             }
         });
 
