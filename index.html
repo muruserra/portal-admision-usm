@@ -109,6 +109,13 @@
                         <i id="instagramToggleChevron" class="fa-solid fa-chevron-down text-xs opacity-80 transition-transform duration-200"></i>
                     </button>
 
+                    <button type="button" id="toggleGrillaRrssBtn" onclick="toggleGrillaRrss()" aria-expanded="false"
+                            class="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white text-white hover:text-usm-dark border border-white/25 backdrop-blur-sm shadow-sm transition-all duration-200 cursor-pointer">
+                        <i id="grillaRrssBtnIcon" class="fa-regular fa-calendar-days text-base text-violet-300 group-hover:text-usm-mid transition-colors"></i>
+                        <span>Grilla RRSS</span>
+                        <i id="grillaRrssToggleChevron" class="fa-solid fa-chevron-down text-xs opacity-80 transition-transform duration-200"></i>
+                    </button>
+
                     <button type="button" id="toggleOfertaBtn" onclick="toggleOfertaAcademica()" aria-expanded="false"
                             class="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white text-white hover:text-usm-dark border border-white/25 backdrop-blur-sm shadow-sm transition-all duration-200 cursor-pointer">
                         <i id="ofertaBtnIcon" class="fa-solid fa-graduation-cap text-base text-sky-300 group-hover:text-usm-mid transition-colors"></i>
@@ -173,6 +180,50 @@
 
                 <!-- Dashboard Content Container -->
                 <div id="instagramDashboardBody" class="p-6">
+                    <!-- Dynamically populated per portal -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEPLOYABLE GRILLA RRSS CALENDAR SECTION -->
+    <section id="grillaRrssSection" class="hidden bg-slate-100/90 border-b border-slate-200 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <!-- Grilla Top Bar -->
+                <div id="grillaTopBar" class="px-6 py-4 bg-gradient-to-r from-[#002244] via-[#003b73] to-[#004e92] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="grillaIconBox" class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-violet-300 text-lg shrink-0">
+                            <i class="fa-regular fa-calendar-days"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 id="grillaTitle" class="text-lg sm:text-xl font-bold tracking-tight">Grilla RRSS — Admisión Pregrado</h2>
+                                <span id="grillaTag" class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-blue-100">Planificación</span>
+                            </div>
+                            <p id="grillaSubtitle" class="text-xs text-blue-100/80">Calendario mensual de publicaciones, piezas de diseño, copys y envíos de mailing.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <a id="editGrillaBtn" href="#" target="_blank" rel="noopener noreferrer"
+                           class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/15 hover:bg-white text-white hover:text-usm-dark transition-colors inline-flex items-center gap-1.5"
+                           title="Abrir y editar planilla de Grilla RRSS en Google Sheets">
+                            <i class="fa-solid fa-pen-to-square"></i> Editar
+                        </a>
+                        <button type="button" id="refreshGrillaBtn" onclick="syncGrillaRrss(activePortalKey, true)"
+                                class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                                title="Sincronizar grilla desde Google Sheets">
+                            <i id="refreshGrillaIcon" class="fa-solid fa-arrows-rotate"></i> Actualizar
+                        </button>
+                        <button type="button" onclick="toggleGrillaRrss()"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-xmark"></i> Cerrar panel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grilla Content Container -->
+                <div id="grillaRrssBody" class="p-6">
                     <!-- Dynamically populated per portal -->
                 </div>
             </div>
@@ -260,64 +311,58 @@
         </div>
     </div>
 
-    <!-- MAIN CONTENT: SCALABLE CATEGORY SECTIONS -->
-    <main id="sections-container" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-20">
-        <!-- Sections are dynamically rendered for the active portal -->
+    <!-- MAIN REPOSITORY SECTIONS CONTAINER -->
+    <main id="sections-container" class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 space-y-14 flex-1">
+        <!-- Dynamically populated per portal -->
     </main>
 
-    <!-- PREVIEW LIGHTBOX MODAL -->
-    <div id="previewModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal(event)">
-        <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl transform transition-all" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-                <div>
-                    <span id="modalCategory" class="text-xs font-bold uppercase tracking-wider text-usm-mid">Categoría</span>
-                    <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Título de la Pieza</h3>
+    <!-- PREVIEW MODAL -->
+    <div id="previewModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModal()">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200/80 transform transition-all" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-6 py-4 bg-usm-dark text-white shrink-0">
+                <div class="min-w-0 pr-4">
+                    <span id="modalCategory" class="text-[11px] font-bold uppercase tracking-wider text-usm-gold block">Categoría</span>
+                    <h3 id="modalTitle" class="text-base sm:text-lg font-bold leading-snug text-white truncate">Título de la pieza</h3>
                 </div>
-                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors cursor-pointer">
+                <button type="button" onclick="closeModal()" aria-label="Cerrar vista previa" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors shrink-0 cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            
-            <div class="p-4 sm:p-6 bg-slate-50 flex justify-center">
-                <img id="modalImage" src="" alt="Vista previa" class="max-h-[60vh] w-auto rounded-lg shadow-md object-contain bg-white">
-                <iframe id="modalIframe" src="" class="hidden w-full h-[65vh] rounded-lg shadow-md bg-white border border-slate-200" allow="autoplay"></iframe>
+
+            <div class="p-6 overflow-y-auto flex-1 bg-slate-50 flex flex-col items-center justify-center">
+                <img id="modalImage" src="" alt="Vista previa de pieza gráfica" class="max-h-[55vh] w-auto rounded-xl shadow-md border border-slate-200 object-contain bg-white">
+                <iframe id="modalIframe" src="" title="Vista previa de documento" class="hidden w-full h-[55vh] rounded-xl border border-slate-200 bg-white shadow-inner"></iframe>
             </div>
 
-            <div class="px-6 py-4 bg-white border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="px-6 py-4 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shrink-0">
                 <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600">
                     <span><strong class="text-slate-800">Año:</strong> <span id="modalYear">2026</span></span>
-                    <span><strong class="text-slate-800">Formato:</strong> <span id="modalFormat">PDF / AI</span></span>
-                    <span><strong class="text-slate-800">Medidas:</strong> <span id="modalDimensions">21.5 x 28 cm</span></span>
+                    <span><strong class="text-slate-800">Formato:</strong> <span id="modalFormat">PDF</span></span>
+                    <span><strong class="text-slate-800">Medidas:</strong> <span id="modalDimensions">Estándar</span></span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="copyShareLink()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-link"></i> <span id="copyBtnText">Copiar enlace</span>
+                <div class="flex items-center gap-2 self-end sm:self-auto">
+                    <button type="button" onclick="copyShareLink()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-link"></i> Copiar enlace
                     </button>
-                    <a id="modalDownloadBtn" href="#descarga" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg text-xs font-semibold bg-usm-mid hover:bg-usm-dark text-white transition-colors flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-download"></i> Abrir / Descargar Archivo
+                    <a id="modalDownloadBtn" href="#descarga" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl text-xs font-bold bg-usm-mid hover:bg-usm-dark text-white transition-colors inline-flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-download"></i> Abrir / Descargar
                     </a>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- TOAST NOTIFICATION FOR FEEDBACK -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2.5">
-        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
-        <span id="toastMessage">Acción completada</span>
-    </div>
-
-    <!-- FOTOS Y VIDEOS ACCESS MODAL -->
+    <!-- FOTOS Y VIDEOS MODAL -->
     <div id="fotosVideosModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeFotosVideosModal()">
         <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200/80 transform transition-all" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#002244] via-[#003b73] to-[#004e92] text-white" id="fotosVideosModalHeader">
+            <div id="fotosVideosModalHeader" class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#002244] via-[#003b73] to-[#004e92] text-white">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-emerald-300 text-base shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-emerald-300 text-lg shrink-0">
                         <i class="fa-solid fa-photo-film"></i>
                     </div>
                     <div>
                         <h3 class="text-base sm:text-lg font-bold leading-tight">Fotos y Videos</h3>
-                        <p class="text-[11px] text-blue-100/85">Repositorio Multimedia Admisión USM</p>
+                        <p class="text-xs text-blue-100/80">Repositorio Multimedia Admisión USM</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeFotosVideosModal()" aria-label="Cerrar ventana" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors cursor-pointer">
@@ -325,25 +370,35 @@
                 </button>
             </div>
 
-            <div class="p-6 space-y-5">
-                <div class="rounded-xl bg-slate-50 border border-slate-200/90 p-4 space-y-2.5">
+            <div class="p-6 space-y-5 bg-slate-50/60">
+                <div class="rounded-xl bg-white border border-slate-200/90 p-4 space-y-2.5 shadow-2xs">
                     <p class="text-xs text-slate-600 leading-relaxed">
                         Para acceder utiliza las siguientes credenciales:
                     </p>
-                    <div class="space-y-1.5 text-xs font-mono bg-white rounded-lg p-3 border border-slate-200/80">
+                    <div class="space-y-2 bg-slate-50 rounded-lg p-3 border border-slate-200/80 text-xs font-mono">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-slate-500">Usuario:</span>
-                            <span class="font-bold text-slate-900 select-all">marketing.admision</span>
+                            <span class="text-slate-500 font-sans font-medium">Usuario:</span>
+                            <div class="inline-flex items-center gap-2">
+                                <span class="font-bold text-slate-900 select-all">marketing.admision</span>
+                                <button type="button" onclick="copyCredentialValue('marketing.admision', 'Usuario')" class="text-slate-400 hover:text-usm-mid transition-colors cursor-pointer" title="Copiar usuario">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
                         </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-slate-500">Contraseña:</span>
-                            <span class="font-bold text-usm-mid select-all">Admision.2027</span>
+                        <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70">
+                            <span class="text-slate-500 font-sans font-medium">Contraseña:</span>
+                            <div class="inline-flex items-center gap-2">
+                                <span class="font-bold text-usm-mid select-all">Admision.2026!</span>
+                                <button type="button" onclick="copyCredentialValue('Admision.2026!', 'Contraseña')" class="text-slate-400 hover:text-usm-mid transition-colors cursor-pointer" title="Copiar contraseña">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <a href="https://admisionusm.us27.ug.link/" target="_blank" rel="noopener noreferrer"
-                   class="w-full px-5 py-3 rounded-xl text-sm font-bold bg-usm-mid hover:bg-usm-dark text-white transition-colors flex items-center justify-center gap-2 shadow-md">
+                   class="w-full py-3 px-4 rounded-xl bg-usm-mid hover:bg-usm-dark text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
                     <span>Ingresar</span>
                     <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
                 </a>
@@ -353,21 +408,19 @@
 
     <!-- CONTRASEÑAS MODAL -->
     <div id="contrasenasModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeContrasenasModal()">
-        <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200/80 transform transition-all" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#002244] via-[#003b73] to-[#004e92] text-white shrink-0" id="contrasenasModalHeader">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200/80 transform transition-all" onclick="event.stopPropagation()">
+            <div id="contrasenasModalHeader" class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#002244] via-[#003b73] to-[#004e92] text-white shrink-0">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-amber-300 text-base shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-amber-300 text-lg shrink-0">
                         <i class="fa-solid fa-key"></i>
                     </div>
                     <div>
-                        <h3 class="text-base sm:text-lg font-bold leading-tight">Contraseñas y Accesos</h3>
-                        <p class="text-[11px] text-blue-100/85">Credenciales institucionales sincronizadas desde Google Sheets</p>
+                        <h3 class="text-base sm:text-lg font-bold leading-tight">Gestor de Contraseñas — Admisión USM</h3>
+                        <p class="text-xs text-blue-100/80">Credenciales internas sincronizadas desde Google Sheets.</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="syncContrasenasData(true)"
-                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-                            title="Actualizar lista de contraseñas">
+                    <button type="button" onclick="syncContrasenasData(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer" title="Actualizar listado">
                         <i id="refreshContrasenasIcon" class="fa-solid fa-arrows-rotate"></i>
                         <span class="hidden sm:inline">Actualizar</span>
                     </button>
@@ -377,35 +430,51 @@
                 </div>
             </div>
 
-            <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
-                <div id="contrasenasTabs" class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="selectContrasenasTab(0)" data-pwd-tab="0"
-                            class="pwd-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-usm-mid text-white shadow-sm transition-all cursor-pointer">
-                        Redes Sociales
-                    </button>
-                    <button type="button" onclick="selectContrasenasTab(1)" data-pwd-tab="1"
-                            class="pwd-tab-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-all cursor-pointer">
-                        Listado Secundario
-                    </button>
-                </div>
-
-                <div class="flex items-center gap-2 w-full sm:w-auto">
-                    <button type="button" id="toggleRevealPasswordsBtn" onclick="toggleRevealAllPasswords()"
-                            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+            <!-- Toolbar: Tabs, Reveal Toggle & Search -->
+            <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
+                <div id="contrasenasTabs" class="flex flex-wrap items-center gap-2"></div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="toggleRevealAllPasswords()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors inline-flex items-center gap-1.5 cursor-pointer">
                         <i id="revealAllPwdIcon" class="fa-solid fa-eye"></i>
                         <span id="revealAllPwdText">Mostrar claves</span>
                     </button>
-                    <div class="relative flex-1 sm:w-64">
-                        <input type="text" id="contrasenasSearchInput" onkeyup="filterContrasenasTable()"
-                               placeholder="Buscar plataforma o usuario..."
-                               class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-usm-mid transition-colors">
-                        <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <div class="relative w-full sm:w-60">
+                        <input type="text" id="contrasenasSearchInput" onkeyup="filterContrasenasTable()" placeholder="Buscar plataforma o usuario..."
+                               class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-usm-mid transition-colors">
+                        <i class="fa-solid fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                     </div>
                 </div>
             </div>
 
-            <div id="contrasenasModalBody" class="p-6 overflow-y-auto flex-1 bg-white">
-                <!-- Dynamically populated from Google Sheets CSVs -->
+            <div id="contrasenasModalBody" class="p-6 overflow-y-auto flex-1 bg-slate-50/40">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- GRILLA RRSS POST DETAIL MODAL -->
+    <div id="grillaPostModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeGrillaPostModal()">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200/80 transform transition-all" onclick="event.stopPropagation()">
+            <div id="grillaPostModalHeader" class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-[#002244] via-[#003b73] to-[#004e92] text-white shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="grillaPostModalIconBox" class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-white text-base shrink-0">
+                        <i id="grillaPostModalIcon" class="fa-regular fa-calendar-days"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="grillaPostModalTypeBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/20 text-white">Tipo</span>
+                            <span id="grillaPostModalDate" class="text-xs font-semibold text-blue-100/90"><i class="fa-regular fa-calendar mr-1"></i>Fecha</span>
+                        </div>
+                        <h3 id="grillaPostModalTitle" class="text-base sm:text-lg font-bold leading-snug text-white mt-0.5 truncate">Título de la publicación</h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGrillaPostModal()" aria-label="Cerrar ventana" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors shrink-0 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="grillaPostModalBody" class="p-6 overflow-y-auto space-y-4 bg-slate-50/70">
+                <!-- Dynamically populated when a calendar item is clicked -->
             </div>
         </div>
     </div>
@@ -423,6 +492,14 @@
             </div>
         </div>
     </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900/95 text-white px-4 py-3 rounded-xl shadow-xl border border-white/10 flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastMessage">Acción completada</span>
+        </div>
+    </div>
 
     <!-- APPLICATION LOGIC & UNIFIED MULTI-PORTAL REPOSITORY DATA -->
     <script>
@@ -442,6 +519,8 @@
         const PREGRADO_OFERTA_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS-e7EENERUbrKKVzY8mGX5RN8W7umIQqgsVGKiTnsA-DGkXN5R39mEWKfueJLGTqYS_n6awnWm-alK/pub?gid=0&single=true&output=csv';
         const PREGRADO_INSTAGRAM_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5LDykDbS0grcuEok_9rj_GivGwjCWsSYcYFUduuaDzlFto7bMzPR4KcD4iURQucTAReAVWEPowPcK/pub?gid=0&single=true&output=csv';
         const PREGRADO_INSTAGRAM_POSTS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5LDykDbS0grcuEok_9rj_GivGwjCWsSYcYFUduuaDzlFto7bMzPR4KcD4iURQucTAReAVWEPowPcK/pub?gid=706588275&single=true&output=csv';
+        const PREGRADO_GRILLA_RRSS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSPqVQQ3yovYHCzqQvw-jmVtescympnWBdy1cRdV8kZdmSnlGkS5GlmKXVjPQ8y0GgX4e6KEb0yHpzG/pub?gid=0&single=true&output=csv';
+        const PREGRADO_GRILLA_RRSS_EDIT_URL = 'https://docs.google.com/spreadsheets/d/1oZvhdS5mD4c-lha_2NOtg3-A1mJMLBHEEu0ViIe1ONU/edit?usp=sharing';
 
         // --- VESPERTINOS (Paste your published CSV links here when ready) ---
         const VESPERTINO_MALLAS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQWkj5mRiRZFo9tTkjtgdV0kGoPwS-ltDagwcLgMVuJgVpNJVGlONThPXJVBiDPd4FnUTbHPNt0X7-7/pub?gid=738694865&single=true&output=csv';
@@ -453,6 +532,8 @@
         const VESPERTINO_OFERTA_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS-e7EENERUbrKKVzY8mGX5RN8W7umIQqgsVGKiTnsA-DGkXN5R39mEWKfueJLGTqYS_n6awnWm-alK/pub?gid=14766933&single=true&output=csv';
         const VESPERTINO_INSTAGRAM_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5LDykDbS0grcuEok_9rj_GivGwjCWsSYcYFUduuaDzlFto7bMzPR4KcD4iURQucTAReAVWEPowPcK/pub?gid=410054362&single=true&output=csv';
         const VESPERTINO_INSTAGRAM_POSTS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5LDykDbS0grcuEok_9rj_GivGwjCWsSYcYFUduuaDzlFto7bMzPR4KcD4iURQucTAReAVWEPowPcK/pub?gid=188595418&single=true&output=csv';
+        const VESPERTINO_GRILLA_RRSS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTSbArJIcQJlApvfwnun7dLn2nciqS1TLvqCs2Hc7DrvQvbDFWztXJAsXUukceeiZMQ7d-xmNdK8cVc/pub?gid=0&single=true&output=csv';
+        const VESPERTINO_GRILLA_RRSS_EDIT_URL = 'https://docs.google.com/spreadsheets/d/1hKWeHrnBR4o5AtgMkd3Am27xqnkjQQ3D_3a8fYiIyLQ/edit?usp=sharing';
 
         // --- POSTGRADOS Y ED. CONTINUA (Paste your published CSV links here when ready) ---
         const POSTGRADOS_MALLAS_CSV_URL = '';
@@ -463,8 +544,10 @@
         const POSTGRADOS_PRENSA_CSV_URL = '';
         const POSTGRADOS_INSTAGRAM_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5LDykDbS0grcuEok_9rj_GivGwjCWsSYcYFUduuaDzlFto7bMzPR4KcD4iURQucTAReAVWEPowPcK/pub?gid=650496668&single=true&output=csv';
         const POSTGRADOS_INSTAGRAM_POSTS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5LDykDbS0grcuEok_9rj_GivGwjCWsSYcYFUduuaDzlFto7bMzPR4KcD4iURQucTAReAVWEPowPcK/pub?gid=180034207&single=true&output=csv';
+        const POSTGRADOS_GRILLA_RRSS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQk4goeg22swhzFtLVsglmSzPew3_rwlZYgAfguiZ_TrVgWe5KzFFNmZ1F6XTFVuc9n3eTbknPspj8i/pub?gid=0&single=true&output=csv';
+        const POSTGRADOS_GRILLA_RRSS_EDIT_URL = 'https://docs.google.com/spreadsheets/d/1vEuNj2r5Vt9k_ThAkQSAjIZGCPk3hQ-bA-pVjW9euaA/edit?usp=sharing';
 
-        // --- CONTRASEÑAS (SHARED CREDENTIALS SHEETS) ---
+        // --- CONTRASEÑAS CSV ENDPOINTS ---
         const CONTRASENAS_CSV_URLS = [
             {
                 id: 'sheet-0',
@@ -502,6 +585,17 @@
                 igPostsByDate: {},
                 igSelectedPointIdx: null,
                 igSynced: false,
+                grillaCsvUrl: PREGRADO_GRILLA_RRSS_CSV_URL,
+                grillaEditUrl: PREGRADO_GRILLA_RRSS_EDIT_URL,
+                grillaTitle: 'Grilla RRSS — Admisión Pregrado',
+                grillaSubtitle: 'Calendario mensual de publicaciones, piezas de diseño, copys y envíos de mailing (@admisionusm).',
+                grillaIconClass: 'fa-regular fa-calendar-days text-base text-violet-300 group-hover:text-usm-mid transition-colors',
+                grillaPosts: null,
+                grillaSynced: false,
+                grillaMonth: new Date().getMonth(),
+                grillaYear: new Date().getFullYear(),
+                grillaActiveFilter: 'ALL',
+                grillaSelectedPostId: null,
                 toggleBtnBaseClass: 'group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white text-white hover:text-usm-dark border border-white/25 backdrop-blur-sm shadow-sm transition-all duration-200 cursor-pointer',
                 toggleBtnActiveClass: ['bg-white', 'text-usm-dark'],
                 toggleBtnInactiveClass: ['bg-white/15', 'text-white'],
@@ -818,6 +912,17 @@
                 igPostsByDate: {},
                 igSelectedPointIdx: null,
                 igSynced: false,
+                grillaCsvUrl: VESPERTINO_GRILLA_RRSS_CSV_URL,
+                grillaEditUrl: VESPERTINO_GRILLA_RRSS_EDIT_URL,
+                grillaTitle: 'Grilla RRSS — Admisión Vespertino',
+                grillaSubtitle: 'Calendario mensual de publicaciones, piezas de diseño, copys y envíos de mailing.',
+                grillaIconClass: 'fa-regular fa-calendar-days text-base text-[#5ce8e2] group-hover:text-usm-mid transition-colors',
+                grillaPosts: null,
+                grillaSynced: false,
+                grillaMonth: new Date().getMonth(),
+                grillaYear: new Date().getFullYear(),
+                grillaActiveFilter: 'ALL',
+                grillaSelectedPostId: null,
                 toggleBtnBaseClass: 'group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white text-white hover:text-usm-dark border border-white/25 backdrop-blur-sm shadow-sm transition-all duration-200 cursor-pointer',
                 toggleBtnActiveClass: ['bg-white', 'text-usm-dark'],
                 toggleBtnInactiveClass: ['bg-white/15', 'text-white'],
@@ -992,6 +1097,17 @@
                 igPostsByDate: {},
                 igSelectedPointIdx: null,
                 igSynced: false,
+                grillaCsvUrl: POSTGRADOS_GRILLA_RRSS_CSV_URL,
+                grillaEditUrl: POSTGRADOS_GRILLA_RRSS_EDIT_URL,
+                grillaTitle: 'Grilla RRSS — Postgrados y Ed. Continua',
+                grillaSubtitle: 'Calendario mensual de publicaciones, piezas de diseño, copys y envíos de mailing.',
+                grillaIconClass: 'fa-regular fa-calendar-days text-base text-[#f5e018] group-hover:text-[#052447] transition-colors',
+                grillaPosts: null,
+                grillaSynced: false,
+                grillaMonth: new Date().getMonth(),
+                grillaYear: new Date().getFullYear(),
+                grillaActiveFilter: 'ALL',
+                grillaSelectedPostId: null,
                 toggleBtnBaseClass: 'group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-[#f5e018] text-white hover:text-[#052447] border border-white/25 hover:border-[#f5e018] backdrop-blur-sm shadow-sm transition-all duration-200 cursor-pointer',
                 toggleBtnActiveClass: ['bg-[#f5e018]', 'text-[#052447]', 'border-[#f5e018]'],
                 toggleBtnInactiveClass: ['bg-white/15', 'text-white', 'border-white/25'],
@@ -2752,7 +2868,27 @@
 
             // Render Dashboard content for the active portal
             renderInstagramDashboard(portal);
+            renderGrillaRrss(portal);
             renderOfertaAcademica(portal);
+
+            // Toggle Grilla Sync & Edit Buttons visibility
+            const refreshGrillaBtn = document.getElementById('refreshGrillaBtn');
+            if (refreshGrillaBtn) {
+                if (portal.grillaCsvUrl) {
+                    refreshGrillaBtn.classList.remove('hidden');
+                } else {
+                    refreshGrillaBtn.classList.add('hidden');
+                }
+            }
+            const editGrillaBtn = document.getElementById('editGrillaBtn');
+            if (editGrillaBtn) {
+                if (portal.grillaEditUrl) {
+                    editGrillaBtn.href = portal.grillaEditUrl;
+                    editGrillaBtn.classList.remove('hidden');
+                } else {
+                    editGrillaBtn.classList.add('hidden');
+                }
+            }
 
             // Toggle Oferta Sync Button visibility
             const refreshOfertaBtn = document.getElementById('refreshOfertaBtn');
@@ -2773,6 +2909,23 @@
                 toggleBtn.classList.add(...portal.toggleBtnActiveClass);
             }
             document.getElementById('instagramBtnIcon').className = portal.toggleIconClass;
+
+            // Toggle Grilla RRSS Button & Panel Theme Sync
+            const grillaBtn = document.getElementById('toggleGrillaRrssBtn');
+            const isGrillaOpen = !document.getElementById('grillaRrssSection').classList.contains('hidden');
+            if (grillaBtn) {
+                grillaBtn.className = portal.toggleBtnBaseClass;
+                if (isGrillaOpen) {
+                    grillaBtn.classList.remove(...portal.toggleBtnInactiveClass);
+                    grillaBtn.classList.add(...portal.toggleBtnActiveClass);
+                }
+                document.getElementById('grillaRrssBtnIcon').className = portal.grillaIconClass;
+            }
+            document.getElementById('grillaTopBar').className = `px-6 py-4 bg-gradient-to-r ${portal.dashboardGradient} text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3`;
+            document.getElementById('grillaIconBox').className = portal.dashboardIconBoxClass;
+            document.getElementById('grillaTitle').textContent = portal.grillaTitle;
+            document.getElementById('grillaSubtitle').textContent = portal.grillaSubtitle;
+            document.getElementById('grillaTag').className = portal.dashboardTagClass;
 
             // Mapas USM Button Theme Sync
             const mapasBtn = document.getElementById('mapasUsmBtn');
@@ -3491,6 +3644,7 @@
                 closeModal();
                 closeFotosVideosModal();
                 closeContrasenasModal();
+                closeGrillaPostModal();
             }
         });
 
@@ -3506,6 +3660,10 @@
                 const ofertaPanel = document.getElementById('ofertaAcademicaSection');
                 if (ofertaPanel && !ofertaPanel.classList.contains('hidden')) {
                     toggleOfertaAcademica();
+                }
+                const grillaPanel = document.getElementById('grillaRrssSection');
+                if (grillaPanel && !grillaPanel.classList.contains('hidden')) {
+                    toggleGrillaRrss();
                 }
                 panel.classList.remove('hidden');
                 btn.setAttribute('aria-expanded', 'true');
@@ -3898,10 +4056,14 @@
 
             const isHidden = panel.classList.contains('hidden');
             if (isHidden) {
-                // Close Instagram Dashboard panel if open to keep header clean
+                // Close Instagram Dashboard & Grilla panels if open to keep header clean
                 const igPanel = document.getElementById('instagramDashboardSection');
                 if (igPanel && !igPanel.classList.contains('hidden')) {
                     toggleInstagramDashboard();
+                }
+                const grillaPanel = document.getElementById('grillaRrssSection');
+                if (grillaPanel && !grillaPanel.classList.contains('hidden')) {
+                    toggleGrillaRrss();
                 }
                 renderOfertaAcademica(portal);
                 panel.classList.remove('hidden');
@@ -3910,6 +4072,597 @@
                 btn.classList.add(...portal.toggleBtnActiveClass);
                 if (chevron) chevron.classList.add('rotate-180');
                 syncOfertaAcademica(activePortalKey, false);
+            } else {
+                panel.classList.add('hidden');
+                btn.setAttribute('aria-expanded', 'false');
+                btn.classList.remove(...portal.toggleBtnActiveClass);
+                btn.classList.add(...portal.toggleBtnInactiveClass);
+                if (chevron) chevron.classList.remove('rotate-180');
+            }
+        }
+
+        // =========================================================================
+        // 7. GRILLA RRSS (MONTHLY CALENDAR & CSV SYNC)
+        // =========================================================================
+        const GRILLA_CATEGORIES = [
+            {
+                key: 'reel',
+                label: 'Reel',
+                icon: 'fa-clapperboard',
+                dotClass: 'bg-rose-500',
+                pillActive: 'bg-rose-600 text-white border-rose-600 shadow-sm',
+                pillInactive: 'bg-rose-50/80 hover:bg-rose-100 text-rose-800 border-rose-200',
+                cardClass: 'bg-rose-50 border-rose-200/90 text-rose-900 hover:bg-rose-100/90',
+                badgeClass: 'bg-rose-600 text-white'
+            },
+            {
+                key: 'organico',
+                label: 'Orgánico',
+                icon: 'fa-leaf',
+                dotClass: 'bg-emerald-500',
+                pillActive: 'bg-emerald-600 text-white border-emerald-600 shadow-sm',
+                pillInactive: 'bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 border-emerald-200',
+                cardClass: 'bg-emerald-50 border-emerald-200/90 text-emerald-900 hover:bg-emerald-100/90',
+                badgeClass: 'bg-emerald-600 text-white'
+            },
+            {
+                key: 'ad',
+                label: 'Ad',
+                icon: 'fa-bullhorn',
+                dotClass: 'bg-amber-500',
+                pillActive: 'bg-amber-500 text-slate-950 border-amber-500 shadow-sm',
+                pillInactive: 'bg-amber-50/80 hover:bg-amber-100 text-amber-900 border-amber-200',
+                cardClass: 'bg-amber-50 border-amber-200/90 text-amber-950 hover:bg-amber-100/90',
+                badgeClass: 'bg-amber-500 text-slate-950'
+            },
+            {
+                key: 'carrousel',
+                label: 'Carrousel',
+                icon: 'fa-images',
+                dotClass: 'bg-sky-500',
+                pillActive: 'bg-sky-600 text-white border-sky-600 shadow-sm',
+                pillInactive: 'bg-sky-50/80 hover:bg-sky-100 text-sky-900 border-sky-200',
+                cardClass: 'bg-sky-50 border-sky-200/90 text-sky-950 hover:bg-sky-100/90',
+                badgeClass: 'bg-sky-600 text-white'
+            },
+            {
+                key: 'mailing',
+                label: 'Mailing',
+                icon: 'fa-envelope-open-text',
+                dotClass: 'bg-violet-500',
+                pillActive: 'bg-violet-600 text-white border-violet-600 shadow-sm',
+                pillInactive: 'bg-violet-50/80 hover:bg-violet-100 text-violet-900 border-violet-200',
+                cardClass: 'bg-violet-50 border-violet-200/90 text-violet-950 hover:bg-violet-100/90',
+                badgeClass: 'bg-violet-600 text-white'
+            }
+        ];
+
+        const GRILLA_MONTH_NAMES = [
+            'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+            'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+        ];
+
+        const GRILLA_WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+        function getGrillaCategoryStyle(rawType) {
+            const norm = normalizeText(rawType);
+            if (norm.includes('reel')) return GRILLA_CATEGORIES[0];
+            if (norm.includes('organic')) return GRILLA_CATEGORIES[1];
+            if (norm === 'ad' || norm.includes('ads') || norm.includes('pauta') || norm.includes('pagad')) return GRILLA_CATEGORIES[2];
+            if (norm.includes('carr') || norm.includes('album') || norm.includes('galeria')) return GRILLA_CATEGORIES[3];
+            if (norm.includes('mail') || norm.includes('correo') || norm.includes('newsletter')) return GRILLA_CATEGORIES[4];
+            return {
+                key: 'otro',
+                label: rawType || 'Publicación',
+                icon: 'fa-calendar-check',
+                dotClass: 'bg-slate-500',
+                pillActive: 'bg-slate-700 text-white border-slate-700 shadow-sm',
+                pillInactive: 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200',
+                cardClass: 'bg-slate-100 border-slate-200 text-slate-900 hover:bg-slate-200/80',
+                badgeClass: 'bg-slate-700 text-white'
+            };
+        }
+
+        function parseGrillaDateParts(rawDate) {
+            if (!rawDate) return null;
+            const datePart = rawDate.toString().trim().split(/[T\s]/)[0];
+
+            // YYYY-MM-DD or YYYY/MM/DD
+            const isoMatch = datePart.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+            if (isoMatch) {
+                const year = parseInt(isoMatch[1], 10);
+                const month = parseInt(isoMatch[2], 10) - 1;
+                const day = parseInt(isoMatch[3], 10);
+                if (month >= 0 && month <= 11 && day >= 1 && day <= 31) {
+                    return { year, month, day };
+                }
+            }
+
+            // DD-MM-YYYY, DD/MM/YYYY, DD-MM-YY, DD/MM/YY
+            const dmyMatch = datePart.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/);
+            if (dmyMatch) {
+                const day = parseInt(dmyMatch[1], 10);
+                const month = parseInt(dmyMatch[2], 10) - 1;
+                let year = parseInt(dmyMatch[3], 10);
+                if (year < 100) year += 2000;
+                if (month >= 0 && month <= 11 && day >= 1 && day <= 31) {
+                    return { year, month, day };
+                }
+            }
+
+            const parsed = new Date(rawDate);
+            if (!isNaN(parsed.getTime())) {
+                return {
+                    year: parsed.getUTCFullYear(),
+                    month: parsed.getUTCMonth(),
+                    day: parsed.getUTCDate()
+                };
+            }
+            return null;
+        }
+
+        function parseGrillaRrssSheet(csvText) {
+            const rows = parseCSV(csvText);
+            if (rows.length < 2) return [];
+
+            const headers = rows[0].map(h => h.trim());
+            const normHeaders = headers.map(h => normalizeText(h));
+            const dataRows = rows.slice(1).filter(r => r.some(c => c.trim() !== ''));
+
+            const findCol = (keywords) => normHeaders.findIndex(h => keywords.some(k => h === k || h.includes(k)));
+
+            let dateIdx = findCol(['date', 'fecha', 'dia', 'publicacion', 'publish']);
+            if (dateIdx === -1 && dataRows.length > 0) {
+                dateIdx = dataRows[0].findIndex(cell => Boolean(parseGrillaDateParts(cell)));
+            }
+
+            const nameIdx = findCol(['name', 'nombre', 'titulo', 'title', 'pieza', 'tema']);
+            const typeIdx = findCol(['tipo de post', 'tipo post', 'tipo', 'formato', 'categoria', 'type']);
+            const designIdx = findCol(['texto diseno', 'diseno', 'texto pieza', 'grafica', 'bajada diseno', 'visual']);
+            const copyIdx = findCol(['copy', 'caption', 'texto post', 'descripcion', 'bajada', 'mensaje']);
+            const mailingIdx = findCol(['mailing', 'mail', 'correo', 'newsletter', 'envio']);
+
+            const posts = [];
+
+            dataRows.forEach((row, idx) => {
+                const rawDate = dateIdx !== -1 ? (row[dateIdx] || '').trim() : '';
+                const dateParts = parseGrillaDateParts(rawDate);
+                if (!dateParts) return;
+
+                const rawName = nameIdx !== -1 ? (row[nameIdx] || '').trim() : '';
+                const rawType = typeIdx !== -1 ? (row[typeIdx] || '').trim() : '';
+                const designText = designIdx !== -1 ? (row[designIdx] || '').trim() : '';
+                const copyText = copyIdx !== -1 ? (row[copyIdx] || '').trim() : '';
+                const mailingText = mailingIdx !== -1 ? (row[mailingIdx] || '').trim() : '';
+
+                // If Tipo de Post is empty but Mailing has content, classify as Mailing
+                const resolvedType = rawType || (mailingText && !['no', 'n/a', '-', '—'].includes(normalizeText(mailingText)) ? 'Mailing' : 'Orgánico');
+                const catStyle = getGrillaCategoryStyle(resolvedType);
+                const resolvedTitle = rawName || resolvedType;
+
+                const isoKey = `${dateParts.year}-${String(dateParts.month + 1).padStart(2, '0')}-${String(dateParts.day).padStart(2, '0')}`;
+                const formattedDate = `${String(dateParts.day).padStart(2, '0')}/${String(dateParts.month + 1).padStart(2, '0')}/${String(dateParts.year).slice(-2)}`;
+
+                posts.push({
+                    id: `grilla-post-${idx}-${isoKey}`,
+                    isoKey,
+                    formattedDate,
+                    year: dateParts.year,
+                    month: dateParts.month,
+                    day: dateParts.day,
+                    title: resolvedTitle,
+                    type: resolvedType,
+                    categoryKey: catStyle.key,
+                    designText,
+                    copyText,
+                    mailingText
+                });
+            });
+
+            return posts;
+        }
+
+        async function syncGrillaRrss(portalKey, force = false) {
+            const portal = PORTALS[portalKey];
+            if (!portal) return;
+
+            if (!portal.grillaCsvUrl) {
+                if (activePortalKey === portalKey) renderGrillaRrss(portal);
+                return;
+            }
+
+            if (portal.grillaSynced && !force) {
+                if (activePortalKey === portalKey) renderGrillaRrss(portal);
+                return;
+            }
+
+            const icon = document.getElementById('refreshGrillaIcon');
+            if (icon && force) icon.classList.add('fa-spin');
+
+            try {
+                const baseUrl = portal.grillaCsvUrl.includes('/pubhtml')
+                    ? portal.grillaCsvUrl.replace('/pubhtml', '/pub') + (portal.grillaCsvUrl.includes('?') ? '&output=csv' : '?output=csv')
+                    : portal.grillaCsvUrl;
+                const cacheBusterUrl = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}t=${Date.now()}`;
+                const response = await fetch(cacheBusterUrl, { cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const csvText = await response.text();
+                const parsedPosts = parseGrillaRrssSheet(csvText);
+                portal.grillaPosts = parsedPosts;
+                portal.grillaSynced = true;
+
+                // Jump calendar to the month of the most recent/upcoming post if current month has no posts
+                if (parsedPosts.length > 0 && !force) {
+                    const hasCurrentMonthPosts = parsedPosts.some(p => p.year === portal.grillaYear && p.month === portal.grillaMonth);
+                    if (!hasCurrentMonthPosts) {
+                        const sorted = [...parsedPosts].sort((a, b) => a.isoKey.localeCompare(b.isoKey));
+                        const latest = sorted[sorted.length - 1];
+                        portal.grillaYear = latest.year;
+                        portal.grillaMonth = latest.month;
+                    }
+                }
+
+                if (activePortalKey === portalKey) {
+                    renderGrillaRrss(portal);
+                }
+                if (force) {
+                    showToast(`Grilla RRSS de ${portal.label} actualizada`);
+                }
+            } catch (err) {
+                console.warn(`Error cargando Grilla RRSS (${portal.label}):`, err);
+                if (force) {
+                    showToast('No se pudo conectar con la planilla de Grilla RRSS');
+                }
+            } finally {
+                if (icon) icon.classList.remove('fa-spin');
+            }
+        }
+
+        function changeGrillaMonth(delta) {
+            const portal = getActivePortal();
+            if (!portal) return;
+            let newMonth = portal.grillaMonth + delta;
+            let newYear = portal.grillaYear;
+            if (newMonth < 0) {
+                newMonth = 11;
+                newYear--;
+            } else if (newMonth > 11) {
+                newMonth = 0;
+                newYear++;
+            }
+            portal.grillaMonth = newMonth;
+            portal.grillaYear = newYear;
+            portal.grillaSelectedPostId = null;
+            renderGrillaRrss(portal);
+        }
+
+        function goToGrillaToday() {
+            const portal = getActivePortal();
+            if (!portal) return;
+            const now = new Date();
+            portal.grillaMonth = now.getMonth();
+            portal.grillaYear = now.getFullYear();
+            portal.grillaSelectedPostId = null;
+            renderGrillaRrss(portal);
+        }
+
+        function setGrillaFilter(categoryKey) {
+            const portal = getActivePortal();
+            if (!portal) return;
+            portal.grillaActiveFilter = (portal.grillaActiveFilter === categoryKey && categoryKey !== 'ALL')
+                ? 'ALL'
+                : categoryKey;
+            portal.grillaSelectedPostId = null;
+            renderGrillaRrss(portal);
+        }
+
+        function openGrillaPostModal(postId) {
+            const portal = getActivePortal();
+            if (!portal) return;
+            const allPosts = Array.isArray(portal.grillaPosts) ? portal.grillaPosts : [];
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+
+            portal.grillaSelectedPostId = postId;
+            const style = getGrillaCategoryStyle(post.type);
+
+            const modal = document.getElementById('grillaPostModal');
+            const header = document.getElementById('grillaPostModalHeader');
+            const icon = document.getElementById('grillaPostModalIcon');
+            const typeBadge = document.getElementById('grillaPostModalTypeBadge');
+            const dateEl = document.getElementById('grillaPostModalDate');
+            const titleEl = document.getElementById('grillaPostModalTitle');
+            const body = document.getElementById('grillaPostModalBody');
+
+            if (!modal || !body) return;
+
+            if (header) {
+                header.className = `flex items-center justify-between px-6 py-4 bg-gradient-to-r ${portal.dashboardGradient} text-white shrink-0`;
+            }
+            if (icon) {
+                icon.className = `fa-solid ${style.icon}`;
+            }
+            if (typeBadge) {
+                typeBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${style.badgeClass}`;
+                typeBadge.textContent = post.type;
+            }
+            if (dateEl) {
+                dateEl.innerHTML = `<i class="fa-regular fa-calendar mr-1"></i> ${escapeHtml(post.formattedDate)}`;
+            }
+            if (titleEl) {
+                titleEl.textContent = post.title || post.type;
+            }
+
+            const hasMailing = Boolean(post.mailingText && !['no', 'n/a', '-', '—'].includes(normalizeText(post.mailingText)));
+
+            body.innerHTML = `
+                <!-- Texto Diseño -->
+                <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200/90 shadow-2xs">
+                    <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-100">
+                        <span class="text-xs font-bold uppercase tracking-wider text-usm-mid flex items-center gap-1.5">
+                            <i class="fa-solid fa-pen-ruler"></i> Texto Diseño
+                        </span>
+                        ${post.designText ? `
+                            <button type="button" onclick="copyCredentialValue('${escAttr(post.designText)}', 'Texto Diseño')"
+                                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-usm-mid/10 text-slate-600 hover:text-usm-mid transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-regular fa-copy"></i> Copiar
+                            </button>
+                        ` : ''}
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed">
+                        ${post.designText ? escapeHtml(post.designText) : '<span class="text-slate-400 italic">Sin indicaciones de diseño registradas.</span>'}
+                    </p>
+                </div>
+
+                <!-- Copy Publicación -->
+                <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200/90 shadow-2xs">
+                    <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-100">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-align-left"></i> Copy
+                        </span>
+                        ${post.copyText ? `
+                            <button type="button" onclick="copyCredentialValue('${escAttr(post.copyText)}', 'Copy')"
+                                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-regular fa-copy"></i> Copiar
+                            </button>
+                        ` : ''}
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed">
+                        ${post.copyText ? escapeHtml(post.copyText) : '<span class="text-slate-400 italic">Sin copy registrado.</span>'}
+                    </p>
+                </div>
+
+                ${hasMailing ? `
+                    <!-- Mailing -->
+                    <div class="p-4 sm:p-5 rounded-xl bg-white border border-violet-200/90 shadow-2xs">
+                        <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-violet-100">
+                            <span class="text-xs font-bold uppercase tracking-wider text-violet-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-envelope-open-text"></i> Mailing
+                            </span>
+                            <button type="button" onclick="copyCredentialValue('${escAttr(post.mailingText)}', 'Mailing')"
+                                    class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-50 hover:bg-violet-100 text-violet-700 transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-regular fa-copy"></i> Copiar
+                            </button>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed">
+                            ${escapeHtml(post.mailingText)}
+                        </p>
+                    </div>
+                ` : ''}
+            `;
+
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeGrillaPostModal() {
+            const modal = document.getElementById('grillaPostModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function renderGrillaRrss(portal) {
+            const body = document.getElementById('grillaRrssBody');
+            if (!body || !portal) return;
+
+            const year = portal.grillaYear;
+            const month = portal.grillaMonth;
+            const activeFilter = portal.grillaActiveFilter || 'ALL';
+            const allPosts = Array.isArray(portal.grillaPosts) ? portal.grillaPosts : [];
+
+            // Filter posts for the active month & active category
+            const monthPosts = allPosts.filter(p => p.year === year && p.month === month);
+            const filteredMonthPosts = activeFilter === 'ALL'
+                ? monthPosts
+                : monthPosts.filter(p => p.categoryKey === activeFilter);
+
+            // Group posts by day of month
+            const postsByDay = {};
+            filteredMonthPosts.forEach(post => {
+                if (!postsByDay[post.day]) postsByDay[post.day] = [];
+                postsByDay[post.day].push(post);
+            });
+
+            // Count per category in the current month for the index badges
+            const categoryCounts = {};
+            GRILLA_CATEGORIES.forEach(cat => {
+                categoryCounts[cat.key] = monthPosts.filter(p => p.categoryKey === cat.key).length;
+            });
+
+            // Calendar grid calculation (Monday-first)
+            const firstDayOfMonth = new Date(year, month, 1);
+            const startWeekday = (firstDayOfMonth.getDay() + 6) % 7; // 0 = Mon ... 6 = Sun
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+
+            const today = new Date();
+            const isCurrentMonthYear = today.getFullYear() === year && today.getMonth() === month;
+            const todayDate = today.getDate();
+
+            const statusBannerHTML = !portal.grillaCsvUrl
+                ? `<div class="mb-5 px-4 py-3 rounded-xl bg-amber-50/90 border border-amber-200/80 text-amber-900 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-link text-amber-600"></i>
+                        <span>Planilla CSV pendiente de vincular para <strong>${escapeHtml(portal.label)}</strong>. Navega los meses o filtra por categoría desde el índice superior.</span>
+                    </div>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-200/70 text-amber-900">En espera de CSV</span>
+                   </div>`
+                : '';
+
+            // Category Index & Filter Bar
+            const indexFilterHTML = `
+                <div class="mb-5 p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">Índice y Filtros:</span>
+                        <button type="button" onclick="setGrillaFilter('ALL')"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                                    activeFilter === 'ALL'
+                                        ? 'bg-usm-mid text-white border-usm-mid shadow-sm'
+                                        : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'
+                                }">
+                            <span>Todos</span>
+                            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${activeFilter === 'ALL' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${monthPosts.length}</span>
+                        </button>
+                        ${GRILLA_CATEGORIES.map(cat => {
+                            const isActive = activeFilter === cat.key;
+                            const count = categoryCounts[cat.key] || 0;
+                            return `
+                                <button type="button" onclick="setGrillaFilter('${cat.key}')"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                                            isActive ? cat.pillActive : cat.pillInactive
+                                        }">
+                                    <span class="w-2 h-2 rounded-full ${isActive ? 'bg-white' : cat.dotClass}"></span>
+                                    <span>${escapeHtml(cat.label)}</span>
+                                    <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-black/15' : 'bg-white/80 text-slate-700'}">${count}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Month Navigation Controls -->
+                    <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                        <button type="button" onclick="goToGrillaToday()"
+                                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">
+                            Hoy
+                        </button>
+                        <div class="inline-flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-2xs">
+                            <button type="button" onclick="changeGrillaMonth(-1)" aria-label="Mes anterior"
+                                    class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-700 flex items-center justify-center transition-colors cursor-pointer">
+                                <i class="fa-solid fa-chevron-left text-xs"></i>
+                            </button>
+                            <span class="px-3 sm:px-4 text-xs sm:text-sm font-bold text-slate-900 min-w-[140px] text-center select-none">
+                                ${GRILLA_MONTH_NAMES[month]} ${year}
+                            </span>
+                            <button type="button" onclick="changeGrillaMonth(1)" aria-label="Mes siguiente"
+                                    class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-700 flex items-center justify-center transition-colors cursor-pointer">
+                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Calendar Cells
+            const cellsHTML = [];
+            for (let cellIdx = 0; cellIdx < totalCells; cellIdx++) {
+                const dayNumber = cellIdx - startWeekday + 1;
+                const isValidDay = dayNumber >= 1 && dayNumber <= daysInMonth;
+
+                if (!isValidDay) {
+                    cellsHTML.push(`<div class="min-h-[104px] sm:min-h-[124px] bg-slate-50/70 border-b border-r border-slate-200/70 p-2"></div>`);
+                    continue;
+                }
+
+                const dayPosts = postsByDay[dayNumber] || [];
+                const isToday = isCurrentMonthYear && dayNumber === todayDate;
+
+                cellsHTML.push(`
+                    <div class="min-h-[104px] sm:min-h-[124px] bg-white border-b border-r border-slate-200/80 p-1.5 sm:p-2 flex flex-col gap-1.5 transition-colors ${isToday ? 'ring-2 ring-inset ring-usm-mid/40 bg-blue-50/20' : 'hover:bg-slate-50/50'}">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
+                                isToday ? 'bg-usm-mid text-white shadow-2xs' : 'text-slate-700'
+                            }">
+                                ${dayNumber}
+                            </span>
+                            ${dayPosts.length > 0 ? `<span class="text-[10px] font-semibold text-slate-400">${dayPosts.length}</span>` : ''}
+                        </div>
+                        <div class="space-y-1 overflow-y-auto max-h-[96px] pr-0.5">
+                            ${dayPosts.map(post => {
+                                const style = getGrillaCategoryStyle(post.type);
+                                const isSelected = portal.grillaSelectedPostId === post.id;
+                                const displayTitle = post.title || post.type;
+                                return `
+                                    <button type="button"
+                                            onclick="openGrillaPostModal('${escAttr(post.id)}')"
+                                            class="w-full text-left px-2 py-1.5 rounded-lg border text-[11px] leading-snug transition-all cursor-pointer ${style.cardClass} ${isSelected ? 'ring-2 ring-usm-dark shadow-xs' : ''}">
+                                        <div class="flex items-center justify-between gap-1 mb-0.5">
+                                            <span class="inline-flex items-center gap-1 font-bold uppercase tracking-wider text-[9px] px-1.5 py-0.2 rounded ${style.badgeClass}">
+                                                <i class="fa-solid ${style.icon} text-[8px]"></i>
+                                                ${escapeHtml(post.type)}
+                                            </span>
+                                            ${post.mailingText && !['no', 'n/a', '-', '—'].includes(normalizeText(post.mailingText)) && style.key !== 'mailing'
+                                                ? `<span class="w-2 h-2 rounded-full bg-violet-500 shrink-0" title="Incluye Mailing"></span>`
+                                                : ''}
+                                        </div>
+                                        <p class="line-clamp-2 font-semibold text-[11px]">${escapeHtml(displayTitle)}</p>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `);
+            }
+
+            body.innerHTML = `
+                ${statusBannerHTML}
+                ${indexFilterHTML}
+
+                <div class="overflow-x-auto rounded-xl border border-slate-200/90 shadow-xs bg-white">
+                    <div class="min-w-[760px]">
+                        <!-- Weekday Headers -->
+                        <div class="grid grid-cols-7 bg-slate-100/90 border-b border-slate-200">
+                            ${GRILLA_WEEKDAYS.map(dayName => `
+                                <div class="px-3 py-2.5 text-center text-xs font-bold uppercase tracking-wider text-slate-700 border-r last:border-r-0 border-slate-200/70">
+                                    ${dayName}
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- Month Days Grid -->
+                        <div class="grid grid-cols-7 border-l border-t border-transparent">
+                            ${cellsHTML.join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleGrillaRrss() {
+            const portal = getActivePortal();
+            const panel = document.getElementById('grillaRrssSection');
+            const btn = document.getElementById('toggleGrillaRrssBtn');
+            const chevron = document.getElementById('grillaRrssToggleChevron');
+            if (!panel || !btn) return;
+
+            const isHidden = panel.classList.contains('hidden');
+            if (isHidden) {
+                const igPanel = document.getElementById('instagramDashboardSection');
+                if (igPanel && !igPanel.classList.contains('hidden')) {
+                    toggleInstagramDashboard();
+                }
+                const ofertaPanel = document.getElementById('ofertaAcademicaSection');
+                if (ofertaPanel && !ofertaPanel.classList.contains('hidden')) {
+                    toggleOfertaAcademica();
+                }
+                renderGrillaRrss(portal);
+                panel.classList.remove('hidden');
+                btn.setAttribute('aria-expanded', 'true');
+                btn.classList.remove(...portal.toggleBtnInactiveClass);
+                btn.classList.add(...portal.toggleBtnActiveClass);
+                if (chevron) chevron.classList.add('rotate-180');
+                syncGrillaRrss(activePortalKey, false);
             } else {
                 panel.classList.add('hidden');
                 btn.setAttribute('aria-expanded', 'false');
