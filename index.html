@@ -420,7 +420,11 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="syncContrasenasData(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer" title="Actualizar listado">
+                    <button type="button" id="lockContrasenasBtn" onclick="lockContrasenasModal()" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer" title="Bloquear acceso">
+                        <i class="fa-solid fa-lock"></i>
+                        <span class="hidden sm:inline">Bloquear</span>
+                    </button>
+                    <button type="button" id="refreshContrasenasBtn" onclick="syncContrasenasData(true)" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-colors inline-flex items-center gap-1.5 cursor-pointer" title="Actualizar listado">
                         <i id="refreshContrasenasIcon" class="fa-solid fa-arrows-rotate"></i>
                         <span class="hidden sm:inline">Actualizar</span>
                     </button>
@@ -430,8 +434,8 @@
                 </div>
             </div>
 
-            <!-- Toolbar: Tabs, Reveal Toggle & Search -->
-            <div class="px-6 py-3.5 bg-slate-50 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
+            <!-- Toolbar: Tabs, Reveal Toggle & Search (Hidden until unlocked) -->
+            <div id="contrasenasToolbar" class="hidden px-6 py-3.5 bg-slate-50 border-b border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
                 <div id="contrasenasTabs" class="flex flex-wrap items-center gap-2"></div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="toggleRevealAllPasswords()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors inline-flex items-center gap-1.5 cursor-pointer">
@@ -3317,7 +3321,10 @@
         // =========================================================================
         // 6B. CONTRASEÑAS MODAL & GOOGLE SHEETS SYNC
         // =========================================================================
+        const CONTRASENAS_ACCESS_PASSWORD = 'Admision.2027';
+
         const contrasenasState = {
+            unlocked: false,
             sheets: [],
             activeTab: 0,
             revealAll: false,
@@ -3335,12 +3342,132 @@
             showToast(`${label || 'Dato'} copiado al portapapeles`);
         }
 
+        function updateContrasenasGateUI() {
+            const toolbar = document.getElementById('contrasenasToolbar');
+            const refreshBtn = document.getElementById('refreshContrasenasBtn');
+            const lockBtn = document.getElementById('lockContrasenasBtn');
+
+            if (contrasenasState.unlocked) {
+                if (toolbar) toolbar.classList.remove('hidden');
+                if (refreshBtn) refreshBtn.classList.remove('hidden');
+                if (lockBtn) lockBtn.classList.remove('hidden');
+            } else {
+                if (toolbar) toolbar.classList.add('hidden');
+                if (refreshBtn) refreshBtn.classList.add('hidden');
+                if (lockBtn) lockBtn.classList.add('hidden');
+            }
+        }
+
+        function renderContrasenasGate(errorMsg = '') {
+            const body = document.getElementById('contrasenasModalBody');
+            if (!body) return;
+
+            updateContrasenasGateUI();
+
+            body.innerHTML = `
+                <div class="max-w-md mx-auto my-4 sm:my-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+                    <div class="flex flex-col items-center text-center mb-5">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center text-xl mb-3 shadow-2xs">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h4 class="text-base sm:text-lg font-bold text-slate-900">Acceso Restringido</h4>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+                            Esta sección contiene credenciales internas de Admisión USM. Ingresa la clave maestra para visualizar el listado.
+                        </p>
+                    </div>
+
+                    <form onsubmit="submitContrasenasGate(event)" class="space-y-4">
+                        <div>
+                            <label for="contrasenasGateInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                                Contraseña de acceso
+                            </label>
+                            <div class="relative">
+                                <input type="password"
+                                       id="contrasenasGateInput"
+                                       autocomplete="current-password"
+                                       placeholder="Ingresa la contraseña..."
+                                       class="w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50 border ${errorMsg ? 'border-rose-400 focus:border-rose-500 bg-rose-50/30' : 'border-slate-300 focus:border-usm-mid focus:bg-white'} rounded-xl focus:outline-none transition-colors">
+                                <button type="button"
+                                        onclick="toggleGateInputVisibility()"
+                                        aria-label="Mostrar u ocultar contraseña"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer">
+                                    <i id="gateInputEyeIcon" class="fa-solid fa-eye text-sm"></i>
+                                </button>
+                            </div>
+                            ${errorMsg ? `
+                                <p class="mt-2 text-xs font-semibold text-rose-600 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                    <span>${escapeHtml(errorMsg)}</span>
+                                </p>
+                            ` : ''}
+                        </div>
+
+                        <button type="submit"
+                                class="w-full py-2.5 px-4 rounded-xl bg-usm-mid hover:bg-usm-dark text-white font-bold text-sm shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-unlock-keyhole text-xs"></i>
+                            <span>Desbloquear Contraseñas</span>
+                        </button>
+                    </form>
+                </div>
+            `;
+
+            setTimeout(() => {
+                const input = document.getElementById('contrasenasGateInput');
+                if (input) input.focus();
+            }, 40);
+        }
+
+        function toggleGateInputVisibility() {
+            const input = document.getElementById('contrasenasGateInput');
+            const icon = document.getElementById('gateInputEyeIcon');
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                if (icon) icon.className = 'fa-solid fa-eye-slash text-sm';
+            } else {
+                input.type = 'password';
+                if (icon) icon.className = 'fa-solid fa-eye text-sm';
+            }
+        }
+
+        function submitContrasenasGate(e) {
+            if (e) e.preventDefault();
+            const input = document.getElementById('contrasenasGateInput');
+            const entered = input ? input.value.trim() : '';
+
+            if (entered === CONTRASENAS_ACCESS_PASSWORD) {
+                contrasenasState.unlocked = true;
+                updateContrasenasGateUI();
+                showToast('Acceso concedido al Gestor de Contraseñas');
+                syncContrasenasData(false);
+            } else {
+                renderContrasenasGate('Contraseña incorrecta. Verifica e intenta nuevamente.');
+            }
+        }
+
+        function lockContrasenasModal() {
+            contrasenasState.unlocked = false;
+            contrasenasState.revealAll = false;
+            const icon = document.getElementById('revealAllPwdIcon');
+            const text = document.getElementById('revealAllPwdText');
+            if (icon) icon.className = 'fa-solid fa-eye';
+            if (text) text.textContent = 'Mostrar claves';
+            renderContrasenasGate();
+            showToast('Sección de contraseñas bloqueada');
+        }
+
         function openContrasenasModal() {
             const modal = document.getElementById('contrasenasModal');
             if (!modal) return;
             modal.classList.remove('hidden');
             document.body.classList.add('overflow-hidden');
-            syncContrasenasData(false);
+
+            if (!contrasenasState.unlocked) {
+                renderContrasenasGate();
+            } else {
+                updateContrasenasGateUI();
+                syncContrasenasData(false);
+            }
         }
 
         function closeContrasenasModal() {
