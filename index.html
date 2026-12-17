@@ -389,7 +389,7 @@
                             <span class="text-slate-500 font-sans font-medium">Contraseña:</span>
                             <div class="inline-flex items-center gap-2">
                                 <span class="font-bold text-usm-mid select-all">Admision.2027</span>
-                                <button type="button" onclick="copyCredentialValue('Admision.2026!', 'Contraseña')" class="text-slate-400 hover:text-usm-mid transition-colors cursor-pointer" title="Copiar contraseña">
+                                <button type="button" onclick="copyCredentialValue('Admision.2027', 'Contraseña')" class="text-slate-400 hover:text-usm-mid transition-colors cursor-pointer" title="Copiar contraseña">
                                     <i class="fa-regular fa-copy"></i>
                                 </button>
                             </div>
@@ -2279,26 +2279,27 @@
 
                 const values = pts.map(p => p.value);
                 const maxVal = Math.max(...values, 1);
-                const minVal = Math.min(...values, 0);
+                const minVal = 0; // Pillars (bars) always start from baseline 0
                 const range = (maxVal - minVal) || 1;
+                const baselineY = padT + plotH;
+
+                // Calculate responsive pillar width based on number of data points
+                const slotW = plotW / Math.max(pts.length, 1);
+                const barW = Math.max(4, Math.min(28, slotW * 0.68));
 
                 const coords = pts.map((p, i) => {
                     const x = typeof p.xRatio === 'number'
                         ? padL + p.xRatio * plotW
                         : (pts.length === 1
                             ? padL + plotW / 2
-                            : padL + (i / (pts.length - 1)) * plotW);
+                            : padL + (i + 0.5) * slotW);
                     const y = padT + plotH - ((p.value - minVal) / range) * plotH;
+                    const barH = Math.max(0, baselineY - y);
                     p.svgX = x.toFixed(1);
                     p.svgY = y.toFixed(1);
                     p.strokeColor = palette.stroke;
-                    return { idx: i, x, y, label: p.label, value: p.value, rawValue: p.rawValue, post: p.post || null };
+                    return { idx: i, x, y, barH, label: p.label, value: p.value, rawValue: p.rawValue, post: p.post || null };
                 });
-
-                const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
-                const areaPath = coords.length > 1
-                    ? `${linePath} L ${coords[coords.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
-                    : '';
 
                 // Build low-opacity background reference curves for all other metrics (normalized to plot height)
                 const backgroundReferenceSeries = seriesList
@@ -2362,27 +2363,26 @@
                     <!-- Vertical hover crosshair line -->
                     <line id="igHoverLine" class="hidden pointer-events-none" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="${palette.stroke}" stroke-dasharray="3 3" stroke-width="1.5" opacity="0.65" />
 
-                    <!-- Active graph area fill -->
-                    ${areaPath ? `<path class="pointer-events-none" d="${areaPath}" fill="${palette.fill}" />` : ''}
-
-                    <!-- Active graph trend line -->
-                    ${coords.length > 1 ? `<path class="pointer-events-none" d="${linePath}" fill="none" stroke="${palette.stroke}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />` : ''}
-
-                    <!-- Visible data points (only for the active graph) -->
-                    ${coords.map(c => {
-                        const hasPostOnDay = Boolean(c.post || (portal.igPostsByDate && portal.igPostsByDate[c.label] && portal.igPostsByDate[c.label].length > 0));
-                        const isSelected = selectedIdx === c.idx;
-                        const baseRadius = series.isPerPost
-                            ? 5.2
-                            : (coords.length > 45 ? (hasPostOnDay ? 4.2 : 2.8) : (hasPostOnDay ? 5.5 : 4.2));
-                        return `
-                            ${isSelected ? `<circle class="pointer-events-none" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="10" fill="${palette.stroke}" opacity="0.22" />` : ''}
-                            <circle class="pointer-events-none" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${isSelected ? '6.5' : baseRadius}" fill="${isSelected || hasPostOnDay ? palette.stroke : '#ffffff'}" stroke="${isSelected ? '#ffffff' : palette.stroke}" stroke-width="${isSelected ? '2.5' : '2'}" />
-                        `;
-                    }).join('')}
+                    <!-- Active graph pillars (vertical bars) -->
+                    <g class="pointer-events-none">
+                        ${coords.map(c => {
+                            const hasPostOnDay = Boolean(c.post || (portal.igPostsByDate && portal.igPostsByDate[c.label] && portal.igPostsByDate[c.label].length > 0));
+                            const isSelected = selectedIdx === c.idx;
+                            const barX = c.x - barW / 2;
+                            const visualH = c.value > 0 ? Math.max(3, c.barH) : 0;
+                            const visualY = baselineY - visualH;
+                            const cornerR = Math.min(4, barW / 2, visualH / 2);
+                            const barOpacity = isSelected ? '1' : (hasPostOnDay ? '0.9' : '0.45');
+                            return `
+                                ${isSelected ? `<rect x="${(barX - 3).toFixed(1)}" y="${padT}" width="${(barW + 6).toFixed(1)}" height="${plotH}" rx="4" fill="${palette.stroke}" opacity="0.12" />` : ''}
+                                ${visualH > 0 ? `<rect x="${barX.toFixed(1)}" y="${visualY.toFixed(1)}" width="${barW.toFixed(1)}" height="${visualH.toFixed(1)}" rx="${cornerR.toFixed(1)}" fill="${palette.stroke}" opacity="${barOpacity}" />` : ''}
+                                ${isSelected && visualH > 0 ? `<rect x="${barX.toFixed(1)}" y="${visualY.toFixed(1)}" width="${barW.toFixed(1)}" height="${visualH.toFixed(1)}" rx="${cornerR.toFixed(1)}" fill="none" stroke="#0f172a" stroke-width="1.5" />` : ''}
+                            `;
+                        }).join('')}
+                    </g>
 
                     <!-- Active hovered point highlight ring -->
-                    <circle id="igHoverDot" class="hidden pointer-events-none" cx="0" cy="0" r="6.5" fill="${palette.stroke}" stroke="#ffffff" stroke-width="2.5" />
+                    <circle id="igHoverDot" class="hidden pointer-events-none" cx="0" cy="0" r="6" fill="${palette.stroke}" stroke="#ffffff" stroke-width="2.5" />
 
                     <!-- X-Axis Date Labels -->
                     <text x="${padL}" y="${svgH - 8}" text-anchor="start" fill="#64748b" font-size="11" font-family="Inter, sans-serif">${escapeHtml(firstLabel)}</text>
